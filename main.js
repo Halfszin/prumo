@@ -326,13 +326,16 @@ function checkReminders() {
 // ---- segundo plano: bandeja + organização automática ----
 let mainWin = null, tray = null, readyUpdate = null, updaterOn = false;
 const bgc = () => state.bg || {};
+// pastas vigiadas; versões antigas guardavam uma só em bg.folder
+const bgFolders = () => { const b = bgc(), l = Array.isArray(b.folders) ? b.folders.filter((x) => typeof x === 'string' && x) : []; return l.length ? l : [b.folder || app.getPath('downloads')]; };
 const send = (ch, p) => { if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send(ch, p); };
 const watcher = createWatcher({
-  getConfig: () => ({ on: !!bgc().on, folder: bgc().folder || app.getPath('downloads'), rules: state.rules || [], prefs: state.prefs || {} }),
+  getConfig: () => ({ on: !!bgc().on, folders: bgFolders(), rules: state.rules || [], prefs: state.prefs || {} }),
   moveOne,
-  onMoved: (moved, root) => {
-    moved.forEach((x) => remapMeta(x.from, x.to)); record(moved, { auto: true, kind: 'auto' }); persist();
-    new Notification({ title: 'Prumo', body: `${moved.length} ${moved.length === 1 ? 'arquivo organizado' : 'arquivos organizados'} em ${path.basename(root)}. Abra o Prumo para desfazer.` }).show();
+  onMoved: (moved, roots) => {
+    moved.forEach((x) => remapMeta(x.from, x.to)); record(moved.map(({ from, to }) => ({ from, to })), { auto: true, kind: 'auto' }); persist();
+    const onde = roots.map((r) => path.basename(r) || r).join(' e ');
+    new Notification({ title: 'Prumo', body: `${moved.length} ${moved.length === 1 ? 'arquivo organizado' : 'arquivos organizados'} em ${onde}. Abra o Prumo para desfazer.` }).show();
     send('files-changed');
   }
 });

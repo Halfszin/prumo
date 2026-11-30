@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 0.19.1
+- Organização automática em várias pastas ao mesmo tempo (ex.: Downloads e Documentos). Cada arquivo novo é organizado dentro da pasta onde chegou; uma pasta dentro de outra já vigiada é recusada para não organizar duas vezes.
+
 ## 0.19.0
 - Volta ao visual moderno padrão (o de antes dos blocos), com Inter e destaque violeta.
 - Nova aba Configurações > Temas: temas prontos (Claro, Escuro, Ônix ou automático), botão da lua e cor de destaque à escolha (8 cores prontas ou qualquer outra). O texto sobre o destaque se ajusta sozinho para continuar legível em cada tema.
