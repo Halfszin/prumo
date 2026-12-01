@@ -1,6 +1,6 @@
 # Política de Privacidade do Prumo
 
-Versão 1.1 · em vigor desde 16 de novembro de 2026
+Versão 1.2 · em vigor desde 1º de dezembro de 2026
 
 O Prumo é um organizador de arquivos para Windows, de código aberto (licença MIT). Esta política explica, em linguagem simples, o que acontece com seus dados.
 
@@ -17,7 +17,8 @@ Para funcionar, o Prumo guarda na pasta `%APPDATA%\Prumo` do seu usuário do Win
 - suas configurações, regras de organização, quadro, lembretes, favoritos e etiquetas (arquivo `prumo.json`);
 - suas notas e as imagens que você coloca nelas (pasta `notas`);
 - o histórico das organizações, com os caminhos dos arquivos movidos, para você poder desfazer;
-- um registro técnico das atualizações (`update.log`), para entender falhas de atualização.
+- um registro técnico das atualizações (`update.log`), para entender falhas de atualização;
+- o índice da busca (`indice-busca.json`): o texto lido dos seus PDFs, Word, Excel e textos, para a busca no conteúdo ser rápida.
 
 O Prumo lê os arquivos das pastas que você abre para mostrar, organizar, procurar dentro deles e achar duplicados. Essa leitura acontece no seu computador e o conteúdo dos arquivos não sai dele.
 
@@ -38,7 +39,7 @@ Nenhuma outra conexão é feita.
 | Registro de atualizações | até cerca de 512 KB; o mais antigo é apagado |
 | Imagens que nenhuma nota usa mais | apagadas depois de 1 dia |
 | Marcas de lembretes já avisados | 3 dias |
-| Busca dentro dos arquivos | só na memória, apagada ao fechar o Prumo |
+| Índice da busca dentro dos arquivos (o texto lido de PDF, Word, Excel e textos) | no seu computador; cada item é apagado depois de 30 dias sem uso |
 | Notas, regras, quadro, lembretes e configurações | até você apagar |
 
 ## Seus direitos

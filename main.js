@@ -229,12 +229,14 @@ ipcMain.handle('hash', async (_e, paths) => {
   return out;
 });
 // busca no conteúdo num worker: ler PDF/Word/Excel no processo principal travava a janela
+const indexFile = () => path.join(app.getPath('userData'), 'indice-busca.json');
 let sWorker = null, sId = 0;
 const sWait = new Map();
 function searchWorker() {
   if (sWorker) return sWorker;
-  sWorker = new Worker(path.join(__dirname, 'search-worker.js'));
-  sWorker.on('message', ({ id, r, bad, prog, hit }) => {
+  sWorker = new Worker(path.join(__dirname, 'search-worker.js'), { workerData: { indexFile: indexFile() } });
+  sWorker.on('message', ({ id, r, bad, prog, hit, iprog }) => {
+    if (iprog) { send('index-progress', { done: iprog[0], total: iprog[1] }); return; }
     if (prog) { if (id === sId) send('search-progress', { done: prog[0], total: prog[1], hit }); return; }
     const f = sWait.get(id); if (f) { sWait.delete(id); f({ r, bad: bad || [] }); }
   });
@@ -247,6 +249,8 @@ ipcMain.handle('search', (_e, q, paths) => new Promise((res) => {
   const id = ++sId; sWait.set(id, res);
   searchWorker().postMessage({ id, q, paths: (paths || []).filter(readable) });
 }));
+// prepara o índice da busca em segundo plano (só arquivos das pastas que o Prumo pode ler)
+ipcMain.handle('search:index', (_e, paths) => { searchWorker().postMessage({ type: 'index', paths: (paths || []).filter(readable).slice(0, 20000) }); });
 // regras em arquivo, para levar a outro computador
 const cleanRules = (r) => (Array.isArray(r) ? r : []).filter((x) => x && typeof x.folder === 'string' && x.folder.trim()).slice(0, 200)
   .map((x) => ({ folder: x.folder.trim().slice(0, 200), kw: String(x.kw || '').slice(0, 500), ext: String(x.ext || '').slice(0, 500), auto: !!x.auto }));
@@ -484,6 +488,8 @@ ipcMain.handle('data:open', () => shell.openPath(app.getPath('userData')));
 ipcMain.handle('licenses', () => shell.openPath(app.isPackaged ? path.join(process.resourcesPath, 'THIRD_PARTY_LICENSES.txt') : path.join(__dirname, 'THIRD_PARTY_LICENSES.txt')));
 ipcMain.handle('data:wipe', async () => {
   watcher.stop();
+  if (sWorker) { await sWorker.terminate().catch(() => {}); sWorker = null; }
+  await fs.rm(indexFile(), { force: true }).catch(() => {});
   try { app.setLoginItemSettings({ openAtLogin: false }); } catch {}
   state = {};
   for (const f of [storeFile(), oldStore(), path.join(app.getPath('userData'), 'update.log'), path.join(app.getPath('userData'), 'update.old.log')]) await fs.rm(f, { force: true }).catch(() => {});

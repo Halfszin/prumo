@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 0.20.0
+- Busca no conteúdo muito mais rápida: o texto lido de cada PDF, Word, Excel e texto fica num índice salvo no computador, preparado em segundo plano. Só arquivos novos ou alterados são lidos de novo (no teste com 300 PDFs: de 4,5 s para 0,3 s por busca).
+- Uma busca só: ao procurar, os arquivos das pastas de consulta aparecem junto, marcados como "Consulta".
+- Política de privacidade 1.2: explica o índice da busca (fica só no computador; cada item sai depois de 30 dias sem uso; apagar dados apaga o índice).
+
 ## 0.19.1
 - Organização automática em várias pastas ao mesmo tempo (ex.: Downloads e Documentos). Cada arquivo novo é organizado dentro da pasta onde chegou; uma pasta dentro de outra já vigiada é recusada para não organizar duas vezes.
 

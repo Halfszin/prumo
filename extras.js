@@ -32,7 +32,23 @@ const hashFile = (p) => new Promise((res, rej) => {
 // ---- texto de PDF, Word, Excel e texto simples, com cache por caminho+data ----
 const TEXT = new Set(['txt', 'md', 'csv', 'json', 'xml', 'log', 'html', 'ini', 'yml', 'yaml']);
 const SEARCHABLE = new Set([...TEXT, 'pdf', 'docx', 'xlsx']);
-const cache = new Map();
+// índice da busca: o texto já lido de cada arquivo fica salvo (caminho -> data, tamanho e texto),
+// assim só arquivo novo ou alterado precisa ser lido de novo
+const store = new Map();
+let idxFile = null, saveT = null;
+const IDX_DAYS = 30, IDX_MAX = 20000, TXT_MAX = 300000;
+function useIndex(file) {
+  idxFile = file;
+  try { const j = JSON.parse(fs.readFileSync(file, 'utf8')); if (j && j.v === 1) for (const [p, e] of Object.entries(j.items || {})) store.set(p, e); } catch {}
+}
+function saveIndex() {
+  if (!idxFile) return;
+  const lim = Date.now() - IDX_DAYS * 864e5; // retenção: item sem uso por 30 dias sai (ver PRIVACIDADE.md)
+  const keep = [...store].filter(([, e]) => (e.a || 0) >= lim).sort((x, y) => (y[1].a || 0) - (x[1].a || 0)).slice(0, IDX_MAX);
+  store.clear(); for (const [p, e] of keep) store.set(p, e);
+  try { const tmp = idxFile + '.tmp'; fs.writeFileSync(tmp, JSON.stringify({ v: 1, items: Object.fromEntries(store) })); fs.renameSync(tmp, idxFile); } catch {}
+}
+const dirty = () => { if (idxFile && !saveT) saveT = setTimeout(() => { saveT = null; saveIndex(); }, 3000); };
 const issues = new Map(); // caminho -> motivo ('scan' = PDF só com imagem)
 let pdfjs = null;
 async function pdfText(p) {
@@ -51,8 +67,8 @@ async function textOf(p) {
   if (!SEARCHABLE.has(e)) return '';
   const st = await fsp.stat(p);
   if (st.size > 25e6) return '';
-  const k = p + '|' + st.mtimeMs, hit = cache.get(k);
-  if (hit !== undefined) return hit;
+  const hit = store.get(p);
+  if (hit && hit.m === st.mtimeMs && hit.s === st.size) { hit.a = Date.now(); if (hit.scan) issues.set(p, 'scan'); else issues.delete(p); return hit.t; }
   let t = '';
   issues.delete(p);
   try {
@@ -61,8 +77,10 @@ async function textOf(p) {
     else if (e === 'docx') t = (await require('mammoth').extractRawText({ path: p })).value;
     else if (e === 'xlsx') t = (await require('read-excel-file/node')(p)).map((r) => r.join(' ')).join('\n');
   } catch (err) { const msg = String((err && err.message) || err); issues.set(p, /password/i.test(msg) ? 'o arquivo tem senha' : /Invalid PDF|XRef|Missing PDF|Corrupt|zip/i.test(msg) ? 'o arquivo parece danificado' : msg.slice(0, 160)); return ''; } // falha não fica no cache: tenta de novo na próxima busca
-  if (e === 'pdf' && !t.trim()) issues.set(p, 'scan');
-  cache.set(k, t);
+  const scan = e === 'pdf' && !t.trim();
+  if (scan) issues.set(p, 'scan');
+  t = t.slice(0, TXT_MAX);
+  store.set(p, { m: st.mtimeMs, s: st.size, t, a: Date.now(), scan: scan || undefined }); dirty();
   return t;
 }
 const fold = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' '); // espaços repetidos do PDF não atrapalham
@@ -93,5 +111,16 @@ async function searchContent(q, paths, stop, onProgress) {
   return out;
 }
 
+// prepara o índice em segundo plano; pausa enquanto houver uma busca (pause() true) e para se chegar outra lista (stop() true)
+async function indexPaths(paths, pause, stop, onProgress) {
+  let last = 0;
+  for (let n = 0; n < paths.length; n++) {
+    await new Promise((r) => setImmediate(r));
+    while (pause()) { if (stop()) return; await new Promise((r) => setTimeout(r, 200)); }
+    if (stop()) return;
+    await withTimeout(textOf(paths[n]).catch(() => ''), paths[n]);
+    const now = Date.now(); if (onProgress && (now - last > 400 || n === paths.length - 1)) { last = now; onProgress(n + 1, paths.length); }
+  }
+}
 const issuesFor = (paths) => paths.filter((p) => issues.has(p)).map((p) => ({ path: p, why: issues.get(p) }));
-module.exports = { parseNfe, readNfe, hashFile, textOf, searchContent, issuesFor, SEARCHABLE };
+module.exports = { parseNfe, readNfe, hashFile, textOf, searchContent, issuesFor, indexPaths, useIndex, saveIndex, SEARCHABLE };
