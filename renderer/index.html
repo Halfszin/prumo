@@ -982,6 +982,16 @@ input,textarea,[contenteditable]{caret-color:var(--accent-text)}
 .bgf li{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 .bgf .bgn{font-weight:600;color:var(--ink)}.bgf small{flex:1;min-width:0;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bgf .x{visibility:visible}.bgf .x:disabled{opacity:.3;cursor:default}
+/* janela sem barra de título: arrastar pelo topo; nada fica embaixo dos botões do sistema */
+.topbar,aside .brand,.s-side{-webkit-app-region:drag}
+.topbar button,.topbar input,.topbar label,.topbar a,.topbar select,.topbar .crumb,aside .brand button,.s-side button,.s-side a{-webkit-app-region:no-drag}
+.topbar{padding-right:calc(100vw - env(titlebar-area-x,0px) - env(titlebar-area-width,100vw))}
+#pv{padding-top:max(calc(20px + env(safe-area-inset-top,0px)),calc(env(titlebar-area-height,0px) + 8px))}
+/* com os botões do sistema por cima: a barra de cima ocupa a mesma faixa deles, na mesma altura */
+html.wco main{padding-top:0}
+html.wco .topbar{min-height:env(titlebar-area-height,56px);padding-top:0;padding-bottom:0;margin-bottom:24px}
+html.wco aside:not(#pv){padding-top:12px}
+html.wco aside .brand{min-height:env(titlebar-area-height,56px);padding-bottom:12px;align-items:center}
 </style>
 </head>
 <body>
@@ -1551,12 +1561,13 @@ function accentVars(hex,light,card){let a=hexRgb(hex);const W=[255,255,255],K=[1
   if(ctr(a,W)<4.5){if(ctr(a,K)>=4.5)ink='#111';else for(let k=.04;ctr(a,W)<4.5&&k<1;k+=.04)a=toward(hexRgb(hex),[0,0,0],k)}
   let t=hexRgb(hex);for(let k=.05;ctr(t,card)<4.5&&k<1;k+=.05)t=toward(hexRgb(hex),light?[0,0,0]:W,k);
   const o=hexRgb(hex);return{'--accent':rgbHex(a),'--accent-ink':ink,'--accent-text':rgbHex(t),'--soft':`rgba(${o.join(',')},${light?.12:.16})`}}
+function syncTitleBar(){if(!window.api||!api.setTitleBar)return;const o=navigator.windowControlsOverlay;document.documentElement.classList.toggle('wco',!!(o&&o.visible));const cs=getComputedStyle(document.documentElement);api.setTitleBar(cs.getPropertyValue('--bg').trim(),cs.getPropertyValue('--ink').trim())}
 function applyAccent(){const r=document.documentElement,st=r.style,ks=['--accent','--accent-ink','--accent-text','--soft'];ks.forEach(k=>st.removeProperty(k));
   if(!prefs.accent||!/^#[0-9a-f]{6}$/i.test(prefs.accent))return;
   const card=hexRgb((getComputedStyle(r).getPropertyValue('--card').trim()||'#ffffff').replace(/^#(.)(.)(.)$/,'#$1$1$2$2$3$3'));
   const v=accentVars(prefs.accent,r.dataset.theme==='light',card);for(const k of ks)st.setProperty(k,v[k])}
 async function applyPrefs(){const r=document.documentElement;['theme','moonA','moonB'].forEach(x=>{if(prefs[x]==='cinza')prefs[x]='escuro'});
-  const tm=prefs.theme||'dark';r.dataset.theme=tm==='auto'?(LMQ.matches?'light':'dark'):tm;applyAccent();
+  const tm=prefs.theme||'dark';r.dataset.theme=tm==='auto'?(LMQ.matches?'light':'dark'):tm;applyAccent();syncTitleBar();
   document.body.classList.toggle('dense',!!prefs.dense);document.body.classList.toggle('noanim',!!prefs.noAnim);{const sp=prefs.spell!==false;$('n-body').spellcheck=sp;$('n-title').spellcheck=sp;if(window.api)api.setSpell(sp)}$('app').classList.toggle('slim',!!prefs.collapsed||NARROW.matches);
 }
 function syncSettings(){const m=(id,v)=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));

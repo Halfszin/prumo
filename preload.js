@@ -29,6 +29,7 @@ contextBridge.exposeInMainWorld('api', {
   onRemoteSet: (cb) => ipcRenderer.on('remote-set', (_e, k) => cb(k)),
   searchIndex: (paths) => call('search:index', paths),
   onIndexProgress: (cb) => ipcRenderer.on('index-progress', (_e, m) => cb(m)),
+  setTitleBar: (color, symbol) => call('titlebar', color, symbol),
   onSearchProgress: (cb) => ipcRenderer.on('search-progress', (_e, m) => cb(m)),
   installUpdate: (silent) => call('update:install', silent),
   revealUpdate: () => call('update:reveal'),

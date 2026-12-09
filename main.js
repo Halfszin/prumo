@@ -59,6 +59,7 @@ async function scan(root) { const files = []; await walk(root, root, files, 0); 
 // quem gravou por último cada parte (computador ou celular) e quando o computador leu cada parte
 const { merge } = require('./merge');
 const deskRead = {}, deskWrite = {}, celWrite = {};
+ipcMain.handle('titlebar', (e, color, symbol) => { try { BrowserWindow.fromWebContents(e.sender).setTitleBarOverlay({ color: String(color), symbolColor: String(symbol) }); } catch {} });
 ipcMain.handle('state:get', () => { const t = Date.now(); for (const k of ['board', 'events', 'recur', 'notes', 'meta', 'tagdefs']) deskRead[k] = t; return state; });
 const SYNCED = new Set(['board', 'events', 'recur', 'notes', 'meta', 'tagdefs']); // o que o celular também mostra
 ipcMain.handle('state:set', (_e, k, v) => { if (['rules', 'board', 'prefs', 'bg', 'update', 'events', 'colors', 'meta', 'tagdefs', 'notes', 'recur'].includes(k)) {
@@ -524,7 +525,9 @@ function contextMenu(w, p) {
 
 function createWindow() {
   const w = new BrowserWindow({
-    width: 1280, height: 820, minWidth: 640, minHeight: 480, backgroundColor: '#17283b', title: 'Prumo',
+    width: 1280, height: 820, minWidth: 640, minHeight: 480, backgroundColor: '#0c0c10', title: 'Prumo',
+    // a barra de título some e o conteúdo vai até o topo; os botões de fechar/minimizar/maximizar continuam os do sistema, na cor do tema
+    ...(process.platform === 'darwin' ? {} : { titleBarStyle: 'hidden', titleBarOverlay: { color: '#0c0c10', symbolColor: '#ececf1', height: 56 } }),
     icon: fsSync.existsSync(path.join(__dirname, 'build', 'icon.png')) ? path.join(__dirname, 'build', 'icon.png') : undefined,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false, plugins: true, spellcheck: (state.prefs || {}).spell !== false }
   });

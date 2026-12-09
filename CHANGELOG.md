@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 0.20.1
+- Barra de cima da janela integrada ao app: sem a faixa cinza do Windows; minimizar, maximizar e fechar ficam na mesma linha da busca, na cor do tema. Arraste a janela pelo topo (clique duplo maximiza).
+
 ## 0.20.0
 - Busca no conteúdo muito mais rápida: o texto lido de cada PDF, Word, Excel e texto fica num índice salvo no computador, preparado em segundo plano. Só arquivos novos ou alterados são lidos de novo (no teste com 300 PDFs: de 4,5 s para 0,3 s por busca).
 - Uma busca só: ao procurar, os arquivos das pastas de consulta aparecem junto, marcados como "Consulta".
