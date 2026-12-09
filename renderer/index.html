@@ -989,7 +989,9 @@ input,textarea,[contenteditable]{caret-color:var(--accent-text)}
 #pv{padding-top:max(calc(20px + env(safe-area-inset-top,0px)),calc(env(titlebar-area-height,0px) + 8px))}
 /* com os botões do sistema por cima: a barra de cima ocupa a mesma faixa deles, na mesma altura */
 html.wco main{padding-top:0}
-html.wco .topbar{min-height:env(titlebar-area-height,56px);padding-top:0;padding-bottom:0;margin-bottom:24px}
+html.wco .topbar{min-height:calc(env(titlebar-area-height,56px) + 1px);padding-top:0;padding-bottom:0;margin-bottom:24px}
+/* a linha de baixo vai da barra lateral até a borda da janela, passando sob os botões do sistema */
+html.wco .topbar{--mx:clamp(16px,3vw,36px);margin-left:calc(-1*var(--mx));margin-right:calc(-1*var(--mx));padding-left:var(--mx);padding-right:calc(var(--mx) + 100vw - env(titlebar-area-x,0px) - env(titlebar-area-width,100vw))}
 html.wco aside:not(#pv){padding-top:12px}
 html.wco aside .brand{min-height:env(titlebar-area-height,56px);padding-bottom:12px;align-items:center}
 </style>

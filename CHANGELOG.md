@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 0.20.2
+- A linha embaixo da barra de cima segue contínua até a borda da janela, passando sob os botões de minimizar, maximizar e fechar.
+
 ## 0.20.1
 - Barra de cima da janela integrada ao app: sem a faixa cinza do Windows; minimizar, maximizar e fechar ficam na mesma linha da busca, na cor do tema. Arraste a janela pelo topo (clique duplo maximiza).
 
