@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 0.20.3
+- Barra de cima: busca e botão da lua com a mesma altura (40 px) e o mesmo canto arredondado.
+
 ## 0.20.2
 - A linha embaixo da barra de cima segue contínua até a borda da janela, passando sob os botões de minimizar, maximizar e fechar.
 
